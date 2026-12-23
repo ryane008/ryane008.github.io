@@ -1,17 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { Gelasio, IBM_Plex_Mono, Libre_Franklin, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { SiteProvider } from "@/components/SiteProvider";
 import { NavBar } from "@/components/NavBar";
 import { Shell } from "@/components/Shell";
 import { ZoomTransition } from "@/components/ZoomTransition";
 
-const serif = Newsreader({
+// Newsroom stack, after the NYT's Cheltenham / Imperial / Franklin:
+// headlines in Source Serif 4 (display optical size), body in Georgia, labels in Libre Franklin.
+const head = Source_Serif_4({
   subsets: ["latin"],
   axes: ["opsz"],
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-head",
 });
+// Georgia-metric stand-in for systems without Georgia; only fetched when Georgia is missing.
+const body = Gelasio({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-body", preload: false });
+const sans = Libre_Franklin({ subsets: ["latin"], variable: "--font-sans" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -31,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${mono.variable}`}>
+    <html lang="en" className={`${head.variable} ${body.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <SiteProvider>
           <a className="skip" href="#main">
@@ -42,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="colophon">
             <span>© {new Date().getFullYear()} Ryan Eng</span>
             <span>
-              Set in Newsreader &amp; IBM Plex Mono · Press <kbd>`</kbd> for a shell
+              Set in Source Serif, Georgia &amp; Libre Franklin · Press <kbd>`</kbd> for a shell
             </span>
             <span>
               <a href="mailto:ryan_eng@brown.edu">ryan_eng@brown.edu</a> ·{" "}
